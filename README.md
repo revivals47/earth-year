@@ -68,3 +68,10 @@ python3 scripts/prepare.py --src neo --dst web/data --width 1440 --nodata 0,0,0
 ```bash
 cd web && node solar.js   # 全項目 ok が出れば OK
 ```
+
+## ライセンス・クレジット
+
+- **コード**（HTML / JavaScript / Python / シェル）: MIT ライセンス（`LICENSE`）。
+- **地図データ**（`web/data/`・`v1` の埋め込み地図）: **NASA Earth Observations (NEO)** 由来。
+  パブリックドメインだが**帰属表示が必要**。出典・使用データセットは `CREDITS.md` を参照。
+  NEO は 2026-09-01 に停止するため、同梱の平年値データが実質的に貴重な保存版になっている。

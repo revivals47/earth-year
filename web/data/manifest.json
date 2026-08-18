@@ -1,0 +1,455 @@
+{
+  "width": 1440,
+  "height": 720,
+  "mode": "climatology",
+  "datasets": {
+    "BlueMarbleNG": {
+      "frames": [
+        {
+          "key": "01",
+          "file": "BlueMarbleNG/01.jpg",
+          "n_years": 1
+        },
+        {
+          "key": "02",
+          "file": "BlueMarbleNG/02.jpg",
+          "n_years": 1
+        },
+        {
+          "key": "03",
+          "file": "BlueMarbleNG/03.jpg",
+          "n_years": 1
+        },
+        {
+          "key": "04",
+          "file": "BlueMarbleNG/04.jpg",
+          "n_years": 1
+        },
+        {
+          "key": "05",
+          "file": "BlueMarbleNG/05.jpg",
+          "n_years": 1
+        },
+        {
+          "key": "06",
+          "file": "BlueMarbleNG/06.jpg",
+          "n_years": 1
+        },
+        {
+          "key": "07",
+          "file": "BlueMarbleNG/07.jpg",
+          "n_years": 1
+        },
+        {
+          "key": "08",
+          "file": "BlueMarbleNG/08.jpg",
+          "n_years": 1
+        },
+        {
+          "key": "09",
+          "file": "BlueMarbleNG/09.jpg",
+          "n_years": 1
+        },
+        {
+          "key": "10",
+          "file": "BlueMarbleNG/10.jpg",
+          "n_years": 1
+        },
+        {
+          "key": "11",
+          "file": "BlueMarbleNG/11.jpg",
+          "n_years": 1
+        },
+        {
+          "key": "12",
+          "file": "BlueMarbleNG/12.jpg",
+          "n_years": 1
+        }
+      ]
+    },
+    "CERES_INSOL_M": {
+      "frames": [
+        {
+          "key": "01",
+          "file": "CERES_INSOL_M/01.jpg",
+          "n_years": 10
+        },
+        {
+          "key": "02",
+          "file": "CERES_INSOL_M/02.jpg",
+          "n_years": 10
+        },
+        {
+          "key": "03",
+          "file": "CERES_INSOL_M/03.jpg",
+          "n_years": 10
+        },
+        {
+          "key": "04",
+          "file": "CERES_INSOL_M/04.jpg",
+          "n_years": 10
+        },
+        {
+          "key": "05",
+          "file": "CERES_INSOL_M/05.jpg",
+          "n_years": 10
+        },
+        {
+          "key": "06",
+          "file": "CERES_INSOL_M/06.jpg",
+          "n_years": 10
+        },
+        {
+          "key": "07",
+          "file": "CERES_INSOL_M/07.jpg",
+          "n_years": 10
+        },
+        {
+          "key": "08",
+          "file": "CERES_INSOL_M/08.jpg",
+          "n_years": 10
+        },
+        {
+          "key": "09",
+          "file": "CERES_INSOL_M/09.jpg",
+          "n_years": 10
+        },
+        {
+          "key": "10",
+          "file": "CERES_INSOL_M/10.jpg",
+          "n_years": 10
+        },
+        {
+          "key": "11",
+          "file": "CERES_INSOL_M/11.jpg",
+          "n_years": 10
+        },
+        {
+          "key": "12",
+          "file": "CERES_INSOL_M/12.jpg",
+          "n_years": 10
+        }
+      ]
+    },
+    "GPM_3IMERGM": {
+      "frames": [
+        {
+          "key": "01",
+          "file": "GPM_3IMERGM/01.jpg",
+          "n_years": 10
+        },
+        {
+          "key": "02",
+          "file": "GPM_3IMERGM/02.jpg",
+          "n_years": 10
+        },
+        {
+          "key": "03",
+          "file": "GPM_3IMERGM/03.jpg",
+          "n_years": 10
+        },
+        {
+          "key": "04",
+          "file": "GPM_3IMERGM/04.jpg",
+          "n_years": 10
+        },
+        {
+          "key": "05",
+          "file": "GPM_3IMERGM/05.jpg",
+          "n_years": 10
+        },
+        {
+          "key": "06",
+          "file": "GPM_3IMERGM/06.jpg",
+          "n_years": 10
+        },
+        {
+          "key": "07",
+          "file": "GPM_3IMERGM/07.jpg",
+          "n_years": 10
+        },
+        {
+          "key": "08",
+          "file": "GPM_3IMERGM/08.jpg",
+          "n_years": 10
+        },
+        {
+          "key": "09",
+          "file": "GPM_3IMERGM/09.jpg",
+          "n_years": 10
+        },
+        {
+          "key": "10",
+          "file": "GPM_3IMERGM/10.jpg",
+          "n_years": 10
+        },
+        {
+          "key": "11",
+          "file": "GPM_3IMERGM/11.jpg",
+          "n_years": 10
+        },
+        {
+          "key": "12",
+          "file": "GPM_3IMERGM/12.jpg",
+          "n_years": 10
+        }
+      ]
+    },
+    "MOD10C1_M_SNOW": {
+      "frames": [
+        {
+          "key": "01",
+          "file": "MOD10C1_M_SNOW/01.jpg",
+          "n_years": 10
+        },
+        {
+          "key": "02",
+          "file": "MOD10C1_M_SNOW/02.jpg",
+          "n_years": 9
+        },
+        {
+          "key": "03",
+          "file": "MOD10C1_M_SNOW/03.jpg",
+          "n_years": 10
+        },
+        {
+          "key": "04",
+          "file": "MOD10C1_M_SNOW/04.jpg",
+          "n_years": 10
+        },
+        {
+          "key": "05",
+          "file": "MOD10C1_M_SNOW/05.jpg",
+          "n_years": 10
+        },
+        {
+          "key": "06",
+          "file": "MOD10C1_M_SNOW/06.jpg",
+          "n_years": 10
+        },
+        {
+          "key": "07",
+          "file": "MOD10C1_M_SNOW/07.jpg",
+          "n_years": 10
+        },
+        {
+          "key": "08",
+          "file": "MOD10C1_M_SNOW/08.jpg",
+          "n_years": 10
+        },
+        {
+          "key": "09",
+          "file": "MOD10C1_M_SNOW/09.jpg",
+          "n_years": 10
+        },
+        {
+          "key": "10",
+          "file": "MOD10C1_M_SNOW/10.jpg",
+          "n_years": 9
+        },
+        {
+          "key": "11",
+          "file": "MOD10C1_M_SNOW/11.jpg",
+          "n_years": 10
+        },
+        {
+          "key": "12",
+          "file": "MOD10C1_M_SNOW/12.jpg",
+          "n_years": 10
+        }
+      ]
+    },
+    "MOD15A2_M_LAI": {
+      "frames": [
+        {
+          "key": "01",
+          "file": "MOD15A2_M_LAI/01.jpg",
+          "n_years": 10
+        },
+        {
+          "key": "02",
+          "file": "MOD15A2_M_LAI/02.jpg",
+          "n_years": 10
+        },
+        {
+          "key": "03",
+          "file": "MOD15A2_M_LAI/03.jpg",
+          "n_years": 10
+        },
+        {
+          "key": "04",
+          "file": "MOD15A2_M_LAI/04.jpg",
+          "n_years": 10
+        },
+        {
+          "key": "05",
+          "file": "MOD15A2_M_LAI/05.jpg",
+          "n_years": 10
+        },
+        {
+          "key": "06",
+          "file": "MOD15A2_M_LAI/06.jpg",
+          "n_years": 10
+        },
+        {
+          "key": "07",
+          "file": "MOD15A2_M_LAI/07.jpg",
+          "n_years": 10
+        },
+        {
+          "key": "08",
+          "file": "MOD15A2_M_LAI/08.jpg",
+          "n_years": 10
+        },
+        {
+          "key": "09",
+          "file": "MOD15A2_M_LAI/09.jpg",
+          "n_years": 10
+        },
+        {
+          "key": "10",
+          "file": "MOD15A2_M_LAI/10.jpg",
+          "n_years": 10
+        },
+        {
+          "key": "11",
+          "file": "MOD15A2_M_LAI/11.jpg",
+          "n_years": 10
+        },
+        {
+          "key": "12",
+          "file": "MOD15A2_M_LAI/12.jpg",
+          "n_years": 10
+        }
+      ]
+    },
+    "MOD_LSTD_M": {
+      "frames": [
+        {
+          "key": "01",
+          "file": "MOD_LSTD_M/01.jpg",
+          "n_years": 10
+        },
+        {
+          "key": "02",
+          "file": "MOD_LSTD_M/02.jpg",
+          "n_years": 10
+        },
+        {
+          "key": "03",
+          "file": "MOD_LSTD_M/03.jpg",
+          "n_years": 10
+        },
+        {
+          "key": "04",
+          "file": "MOD_LSTD_M/04.jpg",
+          "n_years": 10
+        },
+        {
+          "key": "05",
+          "file": "MOD_LSTD_M/05.jpg",
+          "n_years": 10
+        },
+        {
+          "key": "06",
+          "file": "MOD_LSTD_M/06.jpg",
+          "n_years": 10
+        },
+        {
+          "key": "07",
+          "file": "MOD_LSTD_M/07.jpg",
+          "n_years": 10
+        },
+        {
+          "key": "08",
+          "file": "MOD_LSTD_M/08.jpg",
+          "n_years": 10
+        },
+        {
+          "key": "09",
+          "file": "MOD_LSTD_M/09.jpg",
+          "n_years": 10
+        },
+        {
+          "key": "10",
+          "file": "MOD_LSTD_M/10.jpg",
+          "n_years": 10
+        },
+        {
+          "key": "11",
+          "file": "MOD_LSTD_M/11.jpg",
+          "n_years": 10
+        },
+        {
+          "key": "12",
+          "file": "MOD_LSTD_M/12.jpg",
+          "n_years": 10
+        }
+      ]
+    },
+    "MOD_NDVI_M": {
+      "frames": [
+        {
+          "key": "01",
+          "file": "MOD_NDVI_M/01.jpg",
+          "n_years": 10
+        },
+        {
+          "key": "02",
+          "file": "MOD_NDVI_M/02.jpg",
+          "n_years": 10
+        },
+        {
+          "key": "03",
+          "file": "MOD_NDVI_M/03.jpg",
+          "n_years": 10
+        },
+        {
+          "key": "04",
+          "file": "MOD_NDVI_M/04.jpg",
+          "n_years": 10
+        },
+        {
+          "key": "05",
+          "file": "MOD_NDVI_M/05.jpg",
+          "n_years": 10
+        },
+        {
+          "key": "06",
+          "file": "MOD_NDVI_M/06.jpg",
+          "n_years": 10
+        },
+        {
+          "key": "07",
+          "file": "MOD_NDVI_M/07.jpg",
+          "n_years": 10
+        },
+        {
+          "key": "08",
+          "file": "MOD_NDVI_M/08.jpg",
+          "n_years": 10
+        },
+        {
+          "key": "09",
+          "file": "MOD_NDVI_M/09.jpg",
+          "n_years": 10
+        },
+        {
+          "key": "10",
+          "file": "MOD_NDVI_M/10.jpg",
+          "n_years": 10
+        },
+        {
+          "key": "11",
+          "file": "MOD_NDVI_M/11.jpg",
+          "n_years": 10
+        },
+        {
+          "key": "12",
+          "file": "MOD_NDVI_M/12.jpg",
+          "n_years": 10
+        }
+      ]
+    }
+  }
+}

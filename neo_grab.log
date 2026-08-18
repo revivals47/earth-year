@@ -1,2 +1,15 @@
 ### 開始 2026-08-18 18:18:22
 ### 6データセット × 2015-2024
+== MOD_NDVI_M:      120枚
+== GPM_3IMERGM:      120枚
+== MOD_LSTD_M:      120枚
+  skip: MOD10C1_M_SNOW_2016-02.PNG (未公開 or 命名規則が違う)
+  skip: MOD10C1_M_SNOW_2022-10.PNG (未公開 or 命名規則が違う)
+== MOD10C1_M_SNOW:      118枚
+== CERES_INSOL_M:      120枚
+== MOD15A2_M_LAI:      120枚
+取得先: /Users/ken/Developer/earth-year/neo  (スキップ 2件)
+### BlueMarbleNG × 2004
+== BlueMarbleNG:       12枚
+取得先: /Users/ken/Developer/earth-year/neo  (スキップ 0件)
+### 完了 2026-08-18 19:05:45

@@ -250,7 +250,9 @@ async function boot(){
   }
   const oNone = document.createElement('option'); oNone.value = NONE; oNone.textContent = 'なし（地図オフ）';
   dsSel.appendChild(oNone);
-  state.ds = ids[0]; dsSel.value = state.ds;
+  // 既定は植生(NDVI)＝地図として直感的で位相遅れも見やすい。無ければ最初のもの。
+  state.ds = ids.includes('MOD_NDVI_M') ? 'MOD_NDVI_M' : ids[0];
+  dsSel.value = state.ds;
 
   // 最初のデータセットだけ即ロード、残りは遅延ロード
   await loadDataset(state.ds);

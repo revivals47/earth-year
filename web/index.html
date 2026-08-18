@@ -1,0 +1,586 @@
+<!doctype html>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>一年の気候帯移動 — Earth Year Viewer</title>
+<style>
+  :root{
+    --ink:#0B1220; --panel:#141C2B; --line:#26334A; --text:#C9D4E4; --dim:#7E8CA3;
+    --sun:#FFC55A; --cool:#6FD0E0;
+    --mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Noto Sans Mono", monospace;
+    --sans: system-ui, -apple-system, "Hiragino Sans", "Noto Sans JP", sans-serif;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;background:var(--ink);color:var(--text);font-family:var(--sans)}
+  .wrap{max-width:1040px;margin:0 auto;padding:28px 18px 56px}
+
+  .eyebrow{font-family:var(--mono);font-size:11px;letter-spacing:.22em;color:var(--dim);text-transform:uppercase}
+  h1{font-size:clamp(22px,4.4vw,34px);font-weight:650;letter-spacing:-.01em;margin:8px 0 4px}
+  h1 em{font-style:normal;color:var(--sun)}
+  .lede{color:var(--dim);font-size:13.5px;line-height:1.7;margin:0 0 20px;max-width:64ch}
+
+  .stage{position:relative;border:1px solid var(--line);border-radius:6px;overflow:hidden;background:#05070D;aspect-ratio:2/1}
+  .stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+  #base{z-index:1} #shade{z-index:2} #vec{z-index:3}
+  .stamp{position:absolute;z-index:4;left:10px;top:8px;font-family:var(--mono);font-size:11px;letter-spacing:.12em;
+    color:var(--text);text-shadow:0 1px 3px #000;pointer-events:none}
+  .stamp b{color:var(--sun);font-weight:600}
+  .loading{position:absolute;inset:0;z-index:5;display:flex;align-items:center;justify-content:center;
+    background:#05070D;font-family:var(--mono);font-size:12px;color:var(--dim);text-align:center;padding:20px}
+  .loading.err{color:#FF9A8B}
+
+  .bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:14px}
+  button{font-family:var(--mono);font-size:12px;letter-spacing:.06em;color:var(--text);background:var(--panel);
+    border:1px solid var(--line);border-radius:4px;padding:9px 13px;cursor:pointer}
+  button:hover{border-color:var(--sun);color:var(--sun)}
+  button[aria-pressed="true"]{background:var(--sun);border-color:var(--sun);color:#12151C;font-weight:600}
+  button:focus-visible{outline:2px solid var(--cool);outline-offset:2px}
+  .seg{display:flex;border:1px solid var(--line);border-radius:4px;overflow:hidden}
+  .seg button{border:0;border-radius:0;background:transparent}
+  .seg button+button{border-left:1px solid var(--line)}
+
+  .slab{margin-top:16px;border:1px solid var(--line);border-radius:6px;background:var(--panel);padding:14px 16px}
+  .row{display:flex;align-items:center;gap:12px;margin:10px 0}
+  .row label{font-family:var(--mono);font-size:11px;letter-spacing:.08em;color:var(--dim);width:9.5em;flex:none}
+  input[type=range]{flex:1;accent-color:var(--sun);height:22px}
+  .val{font-family:var(--mono);font-size:12px;color:var(--sun);width:8em;text-align:right;flex:none}
+  select{font-family:var(--mono);font-size:12px;color:var(--text);background:var(--ink);border:1px solid var(--line);
+    border-radius:4px;padding:7px 9px;flex:1}
+
+  .ticks{position:relative;height:16px;margin:2px 0 0 calc(9.5em + 12px)}
+  .ticks span{position:absolute;transform:translateX(-50%);font-family:var(--mono);font-size:10px;color:var(--dim);white-space:nowrap}
+
+  .readout{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:1px;background:var(--line);
+    border:1px solid var(--line);border-radius:6px;overflow:hidden;margin-top:16px}
+  .cell{background:var(--panel);padding:11px 13px}
+  .cell dt{font-family:var(--mono);font-size:10px;letter-spacing:.12em;color:var(--dim);margin:0 0 5px}
+  .cell dd{margin:0;font-family:var(--mono);font-size:16px;color:var(--text)}
+  .cell dd small{font-size:11px;color:var(--dim)}
+  .cell.sun dt{color:var(--sun)} .cell.clim dt{color:var(--cool)}
+
+  .plotwrap{margin-top:16px;border:1px solid var(--line);border-radius:6px;background:var(--panel);padding:12px 14px 10px}
+  .plotwrap h2{font-family:var(--mono);font-size:11px;letter-spacing:.12em;color:var(--dim);font-weight:400;margin:0 0 4px}
+  .plotwrap p.cap{font-size:11.5px;color:var(--dim);line-height:1.6;margin:0 0 10px}
+  .plotwrap canvas{display:block;width:100%;height:auto}
+  .legend{display:flex;gap:16px;flex-wrap:wrap;font-family:var(--mono);font-size:10.5px;color:var(--dim);margin-top:8px}
+  .legend i{display:inline-block;width:22px;height:0;border-top-width:2px;border-top-style:solid;vertical-align:middle;margin-right:5px}
+
+  .note{color:var(--dim);font-size:12px;line-height:1.75;margin-top:20px}
+  .note code{font-family:var(--mono);color:var(--cool);font-size:11.5px}
+  .note b{color:var(--text);font-weight:600}
+  @media (max-width:560px){ .row label{width:100%} .row{flex-wrap:wrap} .ticks{margin-left:0} .val{width:auto} }
+</style>
+
+<div class="wrap">
+  <p class="eyebrow">Earth / one orbit · sun vs climate</p>
+  <h1>太陽の動きに、気候は<em>遅れて</em>ついてくる</h1>
+  <p class="lede">
+    同じ地図の上で、太陽の幾何（赤緯・昼夜境界・白夜/極夜）を式で連続的に計算して重ね、
+    地表には NASA の月別実データ（植生・降水など）を月間補間で滑らかに動かします。
+    夏至に太陽が最北へ来ても、雨帯や緑のピークは1〜2ヶ月あとに来る——海の熱容量による位相遅れを、
+    一番下の<b style="color:var(--cool)">ホフメラー図</b>で目で確かめられます。
+  </p>
+
+  <div class="stage">
+    <canvas id="base"></canvas>
+    <canvas id="shade"></canvas>
+    <canvas id="vec"></canvas>
+    <div class="stamp"><b id="stampDate">—</b> <span id="stampSub"></span></div>
+    <div class="loading" id="loading">データを読み込み中…</div>
+  </div>
+
+  <div class="bar">
+    <button id="play" aria-pressed="false">▶ 再生</button>
+    <div class="seg" role="group" aria-label="太陽の表示モード">
+      <button id="mSeason" aria-pressed="true">季節だけ（自転を平均）</button>
+      <button id="mSpin" aria-pressed="false">自転あり</button>
+    </div>
+    <button id="tGrid" aria-pressed="true">目盛り</button>
+    <button id="tCap" aria-pressed="true">白夜/極夜の境</button>
+  </div>
+
+  <div class="slab">
+    <div class="row">
+      <label for="day">日付</label>
+      <input id="day" type="range" min="0" max="365.25" step="0.01" value="171">
+      <span class="val" id="dayVal">—</span>
+    </div>
+    <div class="ticks" id="ticks"></div>
+    <div class="row">
+      <label for="speed">速さ</label>
+      <input id="speed" type="range" min="0" max="100" step="1" value="45">
+      <span class="val" id="speedVal">—</span>
+    </div>
+    <div class="row">
+      <label for="lat">観測緯度</label>
+      <input id="lat" type="range" min="-80" max="80" step="0.5" value="33.6">
+      <span class="val" id="latVal">—</span>
+    </div>
+    <div class="row">
+      <label for="dsSel">地表レイヤー</label>
+      <select id="dsSel"></select>
+    </div>
+    <div class="row">
+      <label for="op">地表の濃さ</label>
+      <input id="op" type="range" min="0" max="100" step="1" value="100">
+      <span class="val" id="opVal">—</span>
+    </div>
+  </div>
+
+  <dl class="readout">
+    <div class="cell sun"><dt>☀ 太陽赤緯</dt><dd id="oDecl">—</dd></div>
+    <div class="cell sun"><dt>☀ 直下点</dt><dd id="oSub">—</dd></div>
+    <div class="cell sun"><dt>☀ 白夜／極夜の境</dt><dd id="oCap">—</dd></div>
+    <div class="cell sun"><dt>☀ この緯度の昼の長さ</dt><dd id="oLen">—</dd></div>
+    <div class="cell clim"><dt>🌍 地表レイヤー</dt><dd id="oDs">—</dd></div>
+  </dl>
+
+  <div class="plotwrap">
+    <h2>位相遅れ（ホフメラー図）— 縦：緯度／横：月</h2>
+    <p class="cap" id="hovCap">
+      選んだ経度帯で、地表データを緯度ごと・月ごとに東西平均した「帯」です。
+      オレンジ線は<b style="color:var(--sun)">太陽直下点の緯度</b>（＝太陽の応答なしの理想）。
+      気候の帯（明るいところ）がオレンジ線より<b>右へ遅れて</b>追いかけていれば、位相遅れが見えています。
+    </p>
+    <div class="bar" style="margin:0 0 10px">
+      <div class="seg" role="group" aria-label="経度帯" id="bandSeg"></div>
+    </div>
+    <canvas id="hov" width="1000" height="300"></canvas>
+    <div class="legend">
+      <span><i style="border-color:var(--sun)"></i>太陽直下点の緯度</span>
+      <span><i style="border-color:var(--cool);border-top-style:dashed"></i>いまの日付</span>
+      <span><i style="border-color:rgba(201,212,228,.4);border-top-style:dotted"></i>赤道・回帰線</span>
+    </div>
+  </div>
+
+  <div class="plotwrap">
+    <h2>昼の長さ（選んだ緯度・一年）</h2>
+    <canvas id="plot" width="1000" height="200"></canvas>
+  </div>
+
+  <p class="note">
+    赤緯・均時差は標準的な近似式（NOAA の太陽位置式、<code>solar.js</code>）。太陽高度は
+    <code>cos z = sin φ sin δ + cos φ cos δ cos H</code> から出して 0°〜−18°（薄明）を滑らかに暗くしています。
+    「季節だけ」モードは経度方向を一日平均した日射量で塗るので、自転のチラつきが消えて年周変化だけが残ります。<br>
+    地表レイヤーは <b>NASA Earth Observations (NEO)</b> の月別全球ラスタ（同月を複数年平均した平年値）。
+    月と月の間は線形補間しています。<b>ホフメラー図の「帯」は実データの東西平均そのもの</b>で、
+    気候帯の位置を式や記憶でハードコードはしていません。色スケールは表示用のため、数値としては引用できません。
+  </p>
+</div>
+
+<script type="module">
+import { solar, dayLength, cosZenith, dailyMeanInsolation, polarCapLat, D2R, R2D } from './solar.js';
+
+/* ===== 地表レイヤーのメタ（NEO データセット ID → 日本語名） ===== */
+const DS_META = {
+  MOD_NDVI_M:     { name:'植生指数 NDVI',   hint:'緑化と枯れ。乾燥帯の縁が動く' },
+  GPM_3IMERGM:    { name:'降水量',           hint:'ITCZ（雨帯）の南北移動そのもの' },
+  MOD_LSTD_M:     { name:'地表温度（昼）',   hint:'温度のピークは日射より遅れる' },
+  MOD10C1_M_SNOW: { name:'積雪',             hint:'冬の白が押し寄せ、春に退く' },
+  CERES_INSOL_M:  { name:'日射量',           hint:'自前の赤緯計算の答え合わせ' },
+  MOD15A2_M_LAI:  { name:'葉面積指数 LAI',   hint:'葉の茂り。植生の応答' },
+  BlueMarbleNG:   { name:'トゥルーカラー',   hint:'見たままの色。雪線と緑が季節で動く' },
+};
+const NONE = '__none__';
+
+/* ===== 経度帯プリセット（ホフメラー用） ===== */
+const BANDS = [
+  { key:'af',  label:'アフリカ 0–30°E',   lo:0,   hi:30 },
+  { key:'as',  label:'アジア 70–100°E',   lo:70,  hi:100 },
+  { key:'sa',  label:'南米 80–40°W',      lo:-80, hi:-40 },
+  { key:'all', label:'全経度',            lo:-180,hi:180 },
+];
+
+/* ===== 暦の定数 ===== */
+const MONTHS = [0,31,59,90,120,151,181,212,243,273,304,334];
+const MLBL = ['1','2','3','4','5','6','7','8','9','10','11','12'];
+const EVENTS = [[79,'春分'],[172,'夏至'],[265,'秋分'],[355,'冬至']];
+const YEARLEN = 365.25;
+// 各月フレームの代表通日（月の中央＝15日相当）
+const CENTER = MONTHS.map((d,i)=>{ const nxt = i<11?MONTHS[i+1]:YEARLEN; return (d+nxt)/2; });
+
+const el = id => document.getElementById(id);
+const dayS = el('day'), speedS = el('speed'), latS = el('lat'), opS = el('op'), dsSel = el('dsSel');
+
+const base = el('base'), shade = el('shade'), vec = el('vec'), plot = el('plot'), hov = el('hov');
+const bctx = base.getContext('2d');
+const sctx = shade.getContext('2d');
+const vctx = vec.getContext('2d');
+const pctx = plot.getContext('2d');
+const hctx = hov.getContext('2d');
+
+let state = {
+  t: parseFloat(dayS.value), mode:'season', playing:false,
+  grid:true, cap:true, lat:parseFloat(latS.value),
+  ds:NONE, op:1, band:'af',
+};
+
+/* ===== データ読み込み ===== */
+let META = null;                 // manifest
+let W = 720, H = 360;            // 地表フレームの解像度（manifest から）
+const BMP = {};                  // ds -> [ImageBitmap ×12]
+const PIX = {};                  // ds -> [ImageData ×12]（ホフメラー用の生画素）
+const HOVCACHE = {};             // `${ds}|${band}` -> ImageData（帯の東西平均）
+
+const off = document.createElement('canvas');   // 地表クロスフェード用オフスクリーン
+const octx = off.getContext('2d');
+
+async function boot(){
+  try{
+    META = await (await fetch('data/manifest.json')).json();
+  }catch(e){
+    return fail('manifest.json を読めませんでした。<br>ローカルサーバ経由で開いてください:<br><code>cd web && python3 -m http.server 8000</code>');
+  }
+  W = META.width; H = META.height;
+  off.width = W; off.height = H;
+  base.width = W; base.height = H;
+  shade.width = W; shade.height = H;
+  vec.width = W*2; vec.height = H*2;     // ベクタは2倍解像度で線を綺麗に
+  buf = sctx.createImageData(W, H);
+  cosHrow = new Float64Array(W);
+
+  const ids = Object.keys(META.datasets||{});
+  if (!ids.length) return fail('manifest にデータセットがありません。<br>prepare.py を実行しましたか？');
+
+  // セレクタを構築（＋「なし」）
+  dsSel.innerHTML = '';
+  for (const id of ids){
+    const o = document.createElement('option');
+    o.value = id; o.textContent = (DS_META[id]?.name || id);
+    dsSel.appendChild(o);
+  }
+  const oNone = document.createElement('option'); oNone.value = NONE; oNone.textContent = 'なし（地図オフ）';
+  dsSel.appendChild(oNone);
+  state.ds = ids[0]; dsSel.value = state.ds;
+
+  // 最初のデータセットだけ即ロード、残りは遅延ロード
+  await loadDataset(state.ds);
+  el('loading').style.display = 'none';
+  buildBandSeg();
+  render();
+  if (!matchMedia('(prefers-reduced-motion: reduce)').matches) setPlaying(true);
+}
+function fail(html){ const l = el('loading'); l.className='loading err'; l.innerHTML = html; }
+
+async function loadDataset(ds){
+  if (ds === NONE || BMP[ds]) return;
+  const frames = META.datasets[ds].frames;         // climatology は key '01'..'12'
+  const byKey = {}; for (const f of frames) byKey[f.key] = f.file;
+  const bmps = new Array(12), pix = new Array(12);
+  for (let i=0;i<12;i++){
+    const key = String(i+1).padStart(2,'0');
+    const file = byKey[key] || frames[Math.min(i,frames.length-1)].file;
+    el('loading').textContent = `${DS_META[ds]?.name||ds} を読み込み中… ${i+1}/12`;
+    const blob = await (await fetch('data/'+file)).blob();
+    const bmp = await createImageBitmap(blob);
+    bmps[i] = bmp;
+    octx.clearRect(0,0,W,H); octx.drawImage(bmp,0,0,W,H);
+    pix[i] = octx.getImageData(0,0,W,H);
+  }
+  BMP[ds] = bmps; PIX[ds] = pix;
+}
+
+/* ===== 地表レイヤー：前後の月フレームをクロスフェード ===== */
+function frameBlend(t){
+  // t を月中央 CENTER[] に対して挟む。12月中央→1月中央は年をまたいでループ。
+  let a, b, w;
+  if (t < CENTER[0]){                 // 1月中央より前 → 12月↔1月
+    a = 11; b = 0;
+    const span = CENTER[0] + (YEARLEN - CENTER[11]);
+    w = (t + (YEARLEN - CENTER[11])) / span;
+  } else if (t >= CENTER[11]){        // 12月中央以降 → 12月↔1月
+    a = 11; b = 0;
+    const span = CENTER[0] + (YEARLEN - CENTER[11]);
+    w = (t - CENTER[11]) / span;
+  } else {
+    let i = 0; while (i<11 && t >= CENTER[i+1]) i++;
+    a = i; b = i+1;
+    w = (t - CENTER[i]) / (CENTER[i+1] - CENTER[i]);
+  }
+  return { a, b, w:Math.max(0,Math.min(1,w)) };
+}
+
+function renderBase(){
+  bctx.clearRect(0,0,W,H);
+  if (state.ds === NONE || !BMP[state.ds]){ return; }
+  const {a,b,w} = frameBlend(state.t);
+  const bm = BMP[state.ds];
+  // 不透明フレーム A の上に B を alpha=w で重ねると A*(1-w)+B*w（真の線形補間）
+  octx.clearRect(0,0,W,H);
+  octx.globalAlpha = 1; octx.drawImage(bm[a],0,0,W,H);
+  octx.globalAlpha = w; octx.drawImage(bm[b],0,0,W,H);
+  octx.globalAlpha = 1;
+  bctx.globalAlpha = state.op;
+  bctx.drawImage(off,0,0);
+  bctx.globalAlpha = 1;
+}
+
+/* ===== 太陽レイヤー（陰影） ===== */
+let buf, cosHrow;
+function shadeAlpha(elevDeg){
+  if (elevDeg >= 0) return 0;
+  if (elevDeg <= -18) return 1;
+  const u = -elevDeg/18; return u*u*(3-2*u);
+}
+function paint(k,u){
+  buf.data[k]   = 10 + 26*(1-u);
+  buf.data[k+1] = 14 + 30*(1-u);
+  buf.data[k+2] = 32 + 58*(1-u);
+  buf.data[k+3] = (0.86*u)*255;
+}
+function renderShade(s){
+  const sd = Math.sin(s.decl), cd = Math.cos(s.decl);
+  if (state.mode === 'spin'){
+    for (let x=0;x<W;x++){ const lon=-180+(x+0.5)*360/W; cosHrow[x]=Math.cos((lon-s.sublon)*D2R); }
+    for (let y=0;y<H;y++){
+      const lat=(90-(y+0.5)*180/H)*D2R, A=Math.sin(lat)*sd, B=Math.cos(lat)*cd;
+      for (let x=0;x<W;x++){
+        const cz=A+B*cosHrow[x];
+        paint((y*W+x)*4, shadeAlpha(Math.asin(Math.max(-1,Math.min(1,cz)))*R2D));
+      }
+    }
+  } else {
+    const MAXI=0.42;
+    for (let y=0;y<H;y++){
+      const latDeg=90-(y+0.5)*180/H;
+      const mean=dailyMeanInsolation(latDeg, s.decl);
+      const u=Math.max(0,Math.min(1, 1 - Math.max(0,mean)/MAXI));
+      const uu=u*u*(3-2*u);
+      for (let x=0;x<W;x++) paint((y*W+x)*4, uu*0.97);
+    }
+  }
+  sctx.putImageData(buf,0,0);
+}
+
+/* ===== ベクタ層 ===== */
+const VW = ()=>vec.width, VH = ()=>vec.height;
+const px = lon => (lon+180)/360*VW();
+const py = lat => (90-lat)/180*VH();
+function renderVec(s){
+  vctx.clearRect(0,0,VW(),VH());
+  if (state.grid){
+    vctx.lineWidth=1; vctx.strokeStyle='rgba(201,212,228,0.16)'; vctx.setLineDash([3,5]);
+    for (const lat of [66.56,23.44,0,-23.44,-66.56]){ vctx.beginPath(); vctx.moveTo(0,py(lat)); vctx.lineTo(VW(),py(lat)); vctx.stroke(); }
+    vctx.setLineDash([]);
+  }
+  if (state.cap){
+    const capN=90-Math.abs(s.sublat), capS=-capN;
+    vctx.setLineDash([9,6]); vctx.lineWidth=1.6;
+    vctx.strokeStyle = s.sublat>=0 ? 'rgba(255,197,90,0.85)':'rgba(111,208,224,0.85)';
+    vctx.beginPath(); vctx.moveTo(0,py(capN)); vctx.lineTo(VW(),py(capN)); vctx.stroke();
+    vctx.strokeStyle = s.sublat>=0 ? 'rgba(111,208,224,0.85)':'rgba(255,197,90,0.85)';
+    vctx.beginPath(); vctx.moveTo(0,py(capS)); vctx.lineTo(VW(),py(capS)); vctx.stroke();
+    vctx.setLineDash([]);
+  }
+  if (state.mode === 'spin'){
+    vctx.strokeStyle='rgba(255,197,90,0.9)'; vctx.lineWidth=2; vctx.beginPath();
+    let started=false; const td=Math.tan(s.decl);
+    for (let i=0;i<=360;i++){
+      const lon=-180+i, Hh=(lon-s.sublon)*D2R;
+      let lat = Math.abs(td)<1e-6 ? (Math.cos(Hh)>=0?90:-90) : Math.atan(-Math.cos(Hh)/td)*R2D;
+      if (Math.abs(lat)>89.5){ started=false; continue; }
+      const X=px(lon), Y=py(lat);
+      if (!started){ vctx.moveTo(X,Y); started=true; } else vctx.lineTo(X,Y);
+    }
+    vctx.stroke();
+  }
+  // 太陽直下点
+  const sx=px(s.sublon), sy=py(s.sublat);
+  const glow=vctx.createRadialGradient(sx,sy,0,sx,sy,44);
+  glow.addColorStop(0,'rgba(255,197,90,0.55)'); glow.addColorStop(1,'rgba(255,197,90,0)');
+  vctx.fillStyle=glow; vctx.beginPath(); vctx.arc(sx,sy,44,0,7); vctx.fill();
+  vctx.fillStyle='#FFC55A'; vctx.beginPath(); vctx.arc(sx,sy,6,0,7); vctx.fill();
+  // 観測緯度線
+  vctx.strokeStyle='rgba(255,255,255,0.42)'; vctx.lineWidth=1.2;
+  vctx.beginPath(); vctx.moveTo(0,py(state.lat)); vctx.lineTo(VW(),py(state.lat)); vctx.stroke();
+}
+
+/* ===== ホフメラー図（位相遅れの目玉） ===== */
+function bandInfo(){ return BANDS.find(b=>b.key===state.band) || BANDS[0]; }
+// (ds,band) ごとに、12月ぶんの「緯度×色」帯を作ってキャッシュ
+function hovBand(){
+  const ds = state.ds; if (ds===NONE || !PIX[ds]) return null;
+  const b = bandInfo(); const ck = `${ds}|${b.key}`;
+  if (HOVCACHE[ck]) return HOVCACHE[ck];
+  // 経度→列
+  const c0 = Math.max(0, Math.floor((b.lo+180)/360*W));
+  const c1 = Math.min(W, Math.ceil((b.hi+180)/360*W));
+  const img = hctx.createImageData(12, H);        // 12列(月) × H行(緯度)
+  for (let m=0;m<12;m++){
+    const src = PIX[ds][m].data;
+    for (let y=0;y<H;y++){
+      let r=0,g=0,bl=0,n=0;
+      for (let x=c0;x<c1;x++){
+        const k=(y*W+x)*4;
+        // 黒(海/欠測)は東西平均から除外して帯を見やすく
+        if (src[k]+src[k+1]+src[k+2] < 12) continue;
+        r+=src[k]; g+=src[k+1]; bl+=src[k+2]; n++;
+      }
+      const o=(y*12+m)*4;
+      if (n){ img.data[o]=r/n; img.data[o+1]=g/n; img.data[o+2]=bl/n; img.data[o+3]=255; }
+      else { img.data[o]=8; img.data[o+1]=10; img.data[o+2]=16; img.data[o+3]=255; }
+    }
+  }
+  HOVCACHE[ck]=img; return img;
+}
+const hbmp = document.createElement('canvas'); hbmp.width=12; hbmp.height=1;   // reused
+function renderHov(s){
+  const PW=hov.width, PH=hov.height;
+  hctx.clearRect(0,0,PW,PH);
+  const L=40, R=10, T=10, B=22;
+  const plotW=PW-L-R, plotH=PH-T-B;
+  const X = mo => L + mo/12 * plotW;          // mo: 0..12（月の連続量, 0=1月頭）
+  const Y = lat => T + (90-lat)/180 * plotH;
+
+  const band = hovBand();
+  if (band){
+    // 12×H の帯を描画領域へ引き伸ばす（スムージングで月間も滑らかに）
+    const tmp = document.createElement('canvas'); tmp.width=12; tmp.height=H;
+    tmp.getContext('2d').putImageData(band,0,0);
+    hctx.imageSmoothingEnabled = true;
+    // 月フレームは月央基準なので半月ぶん右へずらして時間軸を合わせる
+    hctx.drawImage(tmp, 0,0,12,H, X(0.5), T, plotW*(11/12), plotH);
+    // 端(1月前半・12月後半)は隣月で埋める
+    hctx.drawImage(tmp, 0,0,1,H, L, T, plotW*0.5/12, plotH);
+    hctx.drawImage(tmp, 11,0,1,H, X(11.5), T, plotW*0.5/12, plotH);
+  } else {
+    hctx.fillStyle='#0c1220'; hctx.fillRect(L,T,plotW,plotH);
+    hctx.fillStyle='#7E8CA3'; hctx.font='12px ui-monospace,monospace'; hctx.textAlign='center';
+    hctx.fillText('地表レイヤーを選ぶと帯が出ます', L+plotW/2, T+plotH/2);
+    hctx.textAlign='left';
+  }
+  // 緯度グリッド（赤道・回帰線）
+  hctx.strokeStyle='rgba(201,212,228,0.35)'; hctx.setLineDash([2,4]); hctx.lineWidth=1;
+  hctx.fillStyle='#7E8CA3'; hctx.font='10px ui-monospace,monospace';
+  for (const lat of [23.44,0,-23.44]){
+    const y=Y(lat); hctx.beginPath(); hctx.moveTo(L,y); hctx.lineTo(PW-R,y); hctx.stroke();
+    hctx.fillText(lat===0?'赤道':(lat>0?'23.4N':'23.4S'), 4, y+3);
+  }
+  hctx.setLineDash([]);
+  // 月ラベル
+  hctx.fillStyle='#7E8CA3'; hctx.textAlign='center';
+  for (let m=0;m<12;m++) hctx.fillText(MLBL[m], X(m+0.5), PH-6);
+  hctx.textAlign='left';
+
+  // 太陽直下点の緯度カーブ（1年ぶん）
+  hctx.strokeStyle='#FFC55A'; hctx.lineWidth=2.2; hctx.beginPath();
+  for (let d=0; d<=YEARLEN; d+=2){
+    const lat = solar(d).sublat;
+    const mo = d/YEARLEN*12;
+    const x=X(mo), y=Y(lat);
+    d===0 ? hctx.moveTo(x,y) : hctx.lineTo(x,y);
+  }
+  hctx.stroke();
+
+  // いまの日付の縦線
+  const moNow = (state.t%YEARLEN)/YEARLEN*12;
+  hctx.strokeStyle='rgba(111,208,224,0.85)'; hctx.setLineDash([5,4]); hctx.lineWidth=1.4;
+  hctx.beginPath(); hctx.moveTo(X(moNow),T); hctx.lineTo(X(moNow),PH-B); hctx.stroke();
+  hctx.setLineDash([]);
+  // その点の太陽緯度マーカー
+  hctx.fillStyle='#FFC55A'; hctx.beginPath(); hctx.arc(X(moNow),Y(s.sublat),4,0,7); hctx.fill();
+}
+
+/* ===== 昼の長さプロット ===== */
+function renderPlot(s){
+  const PW=plot.width, PH=plot.height;
+  pctx.clearRect(0,0,PW,PH);
+  const L=34,Rr=8,T=12,B=22;
+  const X=d=>L+d/365*(PW-L-Rr), Y=h=>T+(24-h)/24*(PH-T-B);
+  pctx.strokeStyle='rgba(201,212,228,0.14)'; pctx.fillStyle='#7E8CA3'; pctx.font='11px ui-monospace,monospace'; pctx.lineWidth=1;
+  for (const h of [0,6,12,18,24]){ pctx.beginPath(); pctx.moveTo(L,Y(h)); pctx.lineTo(PW-Rr,Y(h)); pctx.stroke(); pctx.fillText(String(h),6,Y(h)+4); }
+  for (let m=0;m<12;m++) pctx.fillText(MLBL[m], X(MONTHS[m])+2, PH-6);
+  pctx.strokeStyle='#FFC55A'; pctx.lineWidth=2; pctx.beginPath();
+  for (let d=0;d<=365;d++){ const h=dayLength(state.lat, solar(d+0.5).decl); const x=X(d),y=Y(h); d===0?pctx.moveTo(x,y):pctx.lineTo(x,y); }
+  pctx.stroke();
+  const cx=X(state.t%YEARLEN), cy=Y(dayLength(state.lat,s.decl));
+  pctx.strokeStyle='rgba(111,208,224,0.7)'; pctx.lineWidth=1; pctx.beginPath(); pctx.moveTo(cx,T); pctx.lineTo(cx,PH-B); pctx.stroke();
+  pctx.fillStyle='#6FD0E0'; pctx.beginPath(); pctx.arc(cx,cy,4,0,7); pctx.fill();
+}
+
+/* ===== 読み値 ===== */
+const fmtLat = v => `${Math.abs(v).toFixed(2)}°${v>=0?'N':'S'}`;
+const fmtLon = v => `${Math.abs(v).toFixed(1)}°${v>=0?'E':'W'}`;
+function hm(h){ if(h>=24)return '24時間（白夜）'; if(h<=0)return '0時間（極夜）'; const m=Math.round(h*60); return `${Math.floor(m/60)}時間${String(m%60).padStart(2,'0')}分`; }
+function dateLabel(t){
+  const d=new Date(Date.UTC(2001,0,1)); d.setUTCDate(d.getUTCDate()+Math.floor(t));
+  const hh=String(Math.floor((t%1)*24)).padStart(2,'0'), mm=String(Math.floor(((t%1)*24%1)*60)).padStart(2,'0');
+  return { md:`${d.getUTCMonth()+1}月${d.getUTCDate()}日`, hm:`${hh}:${mm} UTC` };
+}
+
+function render(){
+  const s = solar(state.t);
+  renderBase(); renderShade(s); renderVec(s); renderHov(s); renderPlot(s);
+  const d = dateLabel(state.t);
+  el('stampDate').textContent = d.md;
+  el('stampSub').textContent = state.mode==='spin' ? d.hm : '一日平均';
+  el('dayVal').textContent = d.md;
+  el('oDecl').innerHTML = `${s.sublat>=0?'+':'−'}${Math.abs(s.sublat).toFixed(2)}°`;
+  el('oSub').innerHTML = state.mode==='spin' ? `${fmtLat(s.sublat)} <small>${fmtLon(s.sublon)}</small>` : fmtLat(s.sublat);
+  el('oCap').textContent = `${fmtLat(polarCapLat(s))} / ${fmtLat(-polarCapLat(s))}`;
+  el('oLen').textContent = hm(dayLength(state.lat, s.decl));
+  el('latVal').textContent = fmtLat(state.lat);
+  el('opVal').textContent = `${Math.round(state.op*100)}%`;
+  el('speedVal').textContent = `${speedDays().toFixed(2)} 日/秒`;
+  const dm = DS_META[state.ds];
+  el('oDs').innerHTML = state.ds===NONE ? 'なし' : `${dm?.name||state.ds} <small>${dm?.hint||''}</small>`;
+}
+
+/* ===== 再生ループ ===== */
+function speedDays(){ const u=parseFloat(speedS.value)/100; return state.mode==='spin' ? 0.02*Math.pow(60,u) : 0.5*Math.pow(60,u); }
+let last=null;
+function loop(ts){
+  if (!state.playing) return;
+  if (last===null) last=ts;
+  const dt=Math.min(0.1,(ts-last)/1000); last=ts;
+  state.t=(state.t+speedDays()*dt)%YEARLEN; dayS.value=state.t; render();
+  requestAnimationFrame(loop);
+}
+function setPlaying(p){
+  state.playing=p; el('play').setAttribute('aria-pressed',p);
+  el('play').textContent = p?'❚❚ 停止':'▶ 再生';
+  if (p){ last=null; requestAnimationFrame(loop); }
+}
+
+/* ===== コントロール ===== */
+el('play').onclick = ()=>setPlaying(!state.playing);
+dayS.oninput = ()=>{ state.t=parseFloat(dayS.value); render(); };
+speedS.oninput = ()=>render();
+latS.oninput = ()=>{ state.lat=parseFloat(latS.value); render(); };
+opS.oninput = ()=>{ state.op=parseFloat(opS.value)/100; render(); };
+dsSel.onchange = async ()=>{
+  state.ds = dsSel.value;
+  if (state.ds!==NONE && !BMP[state.ds]){ el('loading').style.display='flex'; await loadDataset(state.ds); el('loading').style.display='none'; }
+  render();
+};
+function setMode(m){ state.mode=m; el('mSeason').setAttribute('aria-pressed',m==='season'); el('mSpin').setAttribute('aria-pressed',m==='spin'); render(); }
+el('mSeason').onclick=()=>setMode('season');
+el('mSpin').onclick=()=>setMode('spin');
+el('tGrid').onclick=e=>{ state.grid=!state.grid; e.currentTarget.setAttribute('aria-pressed',state.grid); render(); };
+el('tCap').onclick=e=>{ state.cap=!state.cap; e.currentTarget.setAttribute('aria-pressed',state.cap); render(); };
+
+function buildBandSeg(){
+  const seg=el('bandSeg'); seg.innerHTML='';
+  for (const b of BANDS){
+    const btn=document.createElement('button');
+    btn.textContent=b.label; btn.setAttribute('aria-pressed', b.key===state.band);
+    btn.onclick=()=>{ state.band=b.key; for (const c of seg.children) c.setAttribute('aria-pressed', c===btn); render(); };
+    seg.appendChild(btn);
+  }
+}
+
+/* キーボード操作 */
+addEventListener('keydown', e=>{
+  if (e.target.tagName==='INPUT'||e.target.tagName==='SELECT') return;
+  if (e.key===' '){ e.preventDefault(); setPlaying(!state.playing); }
+  else if (e.key==='ArrowLeft'){ state.t=(state.t-1+YEARLEN)%YEARLEN; dayS.value=state.t; render(); }
+  else if (e.key==='ArrowRight'){ state.t=(state.t+1)%YEARLEN; dayS.value=state.t; render(); }
+});
+
+/* 日付スライダー下の月＋二至二分マーク */
+(function(){ const ticks=el('ticks');
+  for (let m=0;m<12;m++){ const sp=document.createElement('span'); sp.style.left=(MONTHS[m]/YEARLEN*100)+'%'; sp.textContent=MLBL[m]; ticks.appendChild(sp); }
+  for (const [d,name] of EVENTS){ const sp=document.createElement('span'); sp.style.left=(d/YEARLEN*100)+'%'; sp.style.color='#FFC55A'; sp.style.top='0'; sp.textContent='▲'; sp.title=name; ticks.appendChild(sp); }
+})();
+
+boot();
+</script>

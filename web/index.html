@@ -263,7 +263,15 @@ async function boot(){
   el('loading').style.display = 'none';
   buildBandSeg();
   render();
-  if (!matchMedia('(prefers-reduced-motion: reduce)').matches) setPlaying(true);
+  // キャプチャ用フック（GIF等の作成時に外部から日付を送る。?capture 指定時は自動再生しない）
+  const CAP = location.search.includes('capture');
+  window.__eoy = {
+    ready:true,
+    setDay:(t)=>{ state.t=((t%YEARLEN)+YEARLEN)%YEARLEN; dayS.value=state.t; render(); },
+    setLat:(v)=>{ state.lat=v; latS.value=v; render(); },
+    setDataset:(id)=>{ if (BMP[id]||id===NONE){ state.ds=id; dsSel.value=id; render(); } },
+  };
+  if (!CAP && !matchMedia('(prefers-reduced-motion: reduce)').matches) setPlaying(true);
 }
 function fail(html){ const l = el('loading'); l.className='loading err'; l.innerHTML = html; }
 
